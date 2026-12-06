@@ -6,7 +6,11 @@
 --   PRINT rc;
 --
 -- Exemplo de execução da função:
---   SELECT pck_contabilidade.f_saldo_atual('1100000000000') AS saldo_atual
+--   SELECT pck_contabilidade.f_saldo_atual(
+--              1,
+--              DATE '2026-01-31',
+--              '1100000000000'
+--          ) AS saldo_atual
 --     FROM dual;
 
 CREATE OR REPLACE PACKAGE pck_contabilidade AS
@@ -17,7 +21,9 @@ CREATE OR REPLACE PACKAGE pck_contabilidade AS
     );
 
     FUNCTION f_saldo_atual (
-        p_conta IN saldo_contabil.conta%TYPE
+        p_empresa  IN saldo_contabil.empresa%TYPE,
+        p_database IN saldo_contabil.database%TYPE,
+        p_conta    IN saldo_contabil.conta%TYPE
     ) RETURN NUMBER;
 END pck_contabilidade;
 /
@@ -64,7 +70,9 @@ CREATE OR REPLACE PACKAGE BODY pck_contabilidade AS
     END saldo_atual;
 
     FUNCTION f_saldo_atual (
-        p_conta IN saldo_contabil.conta%TYPE
+        p_empresa  IN saldo_contabil.empresa%TYPE,
+        p_database IN saldo_contabil.database%TYPE,
+        p_conta    IN saldo_contabil.conta%TYPE
     ) RETURN NUMBER
     AS
         l_saldo_atual NUMBER;
@@ -86,7 +94,9 @@ CREATE OR REPLACE PACKAGE BODY pck_contabilidade AS
                )
           INTO l_saldo_atual
           FROM saldo_contabil s
-         WHERE s.conta = p_conta;
+         WHERE s.empresa = p_empresa
+           AND s.database = p_database
+           AND s.conta = p_conta;
 
         RETURN l_saldo_atual;
     EXCEPTION
